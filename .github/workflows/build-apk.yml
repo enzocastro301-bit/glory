@@ -1,4 +1,1 @@
-cd ~/glory
-grep -inE 'ndkVersion|compileSdk
-minSdk|targetSdk' android/app/
-build.gradle.kts
+
