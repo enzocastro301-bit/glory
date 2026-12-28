@@ -1,28 +1,52 @@
 name: Build Glory APK
+
 on:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: android-actions/setup-android@v3
-      - run: rustup toolchain install 1.98.1
-      - run: rustup target add aarch64-linux-android --toolchain 1.98.1
-      - run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" "ndk;27.2.12479018"
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.98.1
+          rustup default 1.98.1
+          rustup target add aarch64-linux-android
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-      - run: sudo apt-get install -y cmake ninja-build
-      - run: bash scripts/build-android.sh --assemble
-      - uses: actions/upload-artifact@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      - name: Build APK
+        run: bash scripts/build-android.sh --assemble
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Glory-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
