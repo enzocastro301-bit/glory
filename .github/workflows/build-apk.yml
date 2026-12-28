@@ -38,7 +38,9 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build
+          sudo apt-get install -y cmake ninja-build libclang-dev clang
+          python -m pip install libclang
+          echo "LIBCLANG_PATH=$(python -c 'import clang.cindex; print(clang.cindex.Config.library_path)')" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: bash scripts/build-android.sh --assemble
@@ -49,4 +51,3 @@ jobs:
           name: Glory-APK
           path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
-
